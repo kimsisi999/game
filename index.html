@@ -2287,8 +2287,8 @@ function nearestInteract(){
   let best=null,bd=1e9;
   const ptx=Math.floor(P.x/TS),pty=Math.floor(P.y/TS);
   {const an=w2AdvNpc();if(!inW2(ptx,pty)&&!inKr(ptx,pty)){const d=Math.hypot(an.x-P.x,an.y-P.y);if(d<56&&d<bd){bd=d;best={k:'w2adv',txt:'수상한 모험가 '+an.name+'와 대화'};}}}
-  if(inW2(ptx,pty)){const d=Math.hypot(W2X*TS+16-P.x,W2Y*TS+16-P.y);if(d<80&&d<bd){bd=d;best={k:'w2out',txt:'귀환 포탈 — 본섬으로 돌아간다'};}}
-  if(inKr(ptx,pty)){const d=Math.hypot(KRX*TS+16-P.x,(KRY+12)*TS+16-P.y);if(d<80&&d<bd){bd=d;best={k:'krout',txt:'배를 타고 본섬으로 돌아간다'};}}
+  if(inW2(ptx,pty)){const d=Math.hypot(W2X*TS+16-P.x,W2Y*TS+16-P.y);if(d<80&&d<bd){bd=d;best={k:'w2out',txt:'귀환 포탈 — 루멘 왕국으로 돌아간다'};}}
+  if(inKr(ptx,pty)){const d=Math.hypot(KRX*TS+16-P.x,(KRY+12)*TS+16-P.y);if(d<80&&d<bd){bd=d;best={k:'krout',txt:'배를 타고 루멘 왕국으로 돌아간다'};}}
   for(const k of HKEYS){const hn=hidNpc(k),d=Math.hypot(hn.x-P.x,hn.y-P.y);if(d<50&&d<bd){bd=d;best={k:'npc',n:hn,s:null,txt:'숨은 스승 '+hn.name+'와 대화'};}}
   for(const s of settlementsNear(ptx,pty,TR))for(const n of s.npcs){
     const d=Math.hypot(n.x-P.x,n.y-P.y);
@@ -2333,7 +2333,7 @@ function interact(){
   const it=nearestInteract();if(!it)return;
   if(it.k==='npc'){const r=it.n.role;if(r==='adventurer')openAdv(it.n);else if(r==='guild'||r==='elder')openElder(it.s,it.n);else if(r==='merchant')openShop(it.s,it.n);else if(r==='master')openMaster(it.s,it.n);else if(CLS[r])openJob(r,it.n.name);else openSmith(it.s,it.n);}
   else if(it.k==='w2adv'){openW2Adv();}
-  else if(it.k==='w2out'||it.k==='krout'){w2Tp(w2AdvPos().x+30,w2AdvPos().y+14);toast('본섬으로 돌아왔다');}
+  else if(it.k==='w2out'||it.k==='krout'){w2Tp(w2AdvPos().x+30,w2AdvPos().y+14);toast('루멘 왕국으로 돌아왔다');}
   else if(it.k==='tpgate'){openTp(it.g);}
   else if(it.k==='wzport'){wzGo(it.g);}
   else if(it.k==='dgport'){dgnLeave();}
@@ -2640,6 +2640,12 @@ function drawBigMap(){
   for(const q of G.quests)if(q.type==='explore'){g.strokeStyle='#ff6b6b';g.lineWidth=2;g.beginPath();g.arc(sx(q.x/TS),sy(q.y/TS),9,0,6.283);g.stroke();}
   {const an=ancientAt(),x=sx(an.cx),y=sy(an.cy);g.fillStyle=G.ancDone?'#6a7a8a':(G.ancRev?'#ff4d4d':'#ffe9a0');g.beginPath();g.moveTo(x,y-9);g.lineTo(x+9,y+6);g.lineTo(x-9,y+6);g.closePath();g.fill();g.strokeStyle='#000';g.lineWidth=2;g.stroke();g.fillStyle='#000';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText('중앙 신전',x,y-13);}
   for(const w of WSH){const x=sx(w.cx),y=sy(w.cy),dd=G.bossT[w.id]!==undefined&&G.time-G.bossT[w.id]<WS_RESPAWN;g.fillStyle=dd?'#6a6a7a':w.col;g.beginPath();g.moveTo(x,y-9);g.lineTo(x+7,y);g.lineTo(x,y+9);g.lineTo(x-7,y);g.closePath();g.fill();g.strokeStyle='#000';g.lineWidth=2;g.stroke();if(!mapZoom){g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText(w.n,x,y-13);}}
+  {const dia=(x,y,col,z)=>{g.fillStyle=col;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(x,y-z-2);g.lineTo(x+z,y);g.lineTo(x,y+z+2);g.lineTo(x-z,y);g.closePath();g.fill();g.stroke();};
+    const lab=(t,x,y)=>{if(mapZoom)return;g.font='bold 10px sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(t,x,y);g.fillStyle='#fff';g.fillText(t,x,y);};
+    if(!inW2(P.x/TS,P.y/TS)&&!inKr(P.x/TS,P.y/TS)){const ap=w2AdvPos(),x=sx(ap.tx),y=sy(ap.ty);dia(x,y,'#c070ff',7);lab('수상한 모험가',x,y-12);
+      const kx=x+16,ky=y+14;g.fillStyle='#2fd0b8';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(kx,ky,5,0,6.283);g.fill();g.stroke();lab('크라켄 둥지(배)',kx,ky+15);}
+    else if(inKr(P.x/TS,P.y/TS)){const x=sx(KRX),y=sy(KRY);dia(x,y,'#2fd0b8',7);lab('크라켄 둥지',x,y-12);}
+    else{const x=sx(W2X),y=sy(W2Y);dia(x,y,'#c070ff',7);lab('귀환 포탈',x,y-12);}}
   for(const k of HKEYS){
     if(!G.hidSeen[k]&&!G.hidHint[k])continue;const hp=hintPos(k);
     if(G.hidSeen[k]){g.fillStyle=CLS[k].c;g.fillRect(sx(hp.x)-5,sy(hp.y)-5,10,10);g.strokeStyle='#000';g.lineWidth=1.5;g.strokeRect(sx(hp.x)-5,sy(hp.y)-5,10,10);g.fillStyle='#000';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('?',sx(hp.x),sy(hp.y)+3);}
@@ -3878,14 +3884,11 @@ function w2Fresh(){return {st:0,wb:0,ws:{},r1:0,r2:0,open:0,seen:0};}
 let _w2p=null,_w2n=null;
 function w2AdvPos(){
   if(_w2p&&_w2p.seed===SEED)return _w2p;
-  const c0=[[46,-30],[-50,38],[60,50],[-60,-40],[30,70]];
-  for(const [ax,ay] of c0)for(let r=0;r<40;r++)for(let k=0;k<16;k++){
-    const tx=ax+Math.round(Math.cos(k*.3927)*r),ty=ay+Math.round(Math.sin(k*.3927)*r),t=base(tx,ty);
-    if((t===3||t===4||t===2||t===5)&&!getO(tx,ty)&&!blocked(tx*TS+16,ty*TS+16,12)&&!settlementsNear(tx,ty,TR+8).length&&!lmsNear(tx,ty,6).length&&!(t===0)){
-      let ok=true;for(let dy=-2;dy<=2&&ok;dy++)for(let dx=-2;dx<=2;dx++){const tt=base(tx+dx,ty+dy);if(tt===0||tt===1||tt===11||tt===6){ok=false;break;}}
-      if(ok){_w2p={seed:SEED,x:tx*TS+16,y:ty*TS+16,tx,ty};_w2n=null;return _w2p;}
-    }}
-  _w2p={seed:SEED,x:16+6*TS,y:12*TS,tx:6,ty:12};return _w2p;
+  for(let r=0;r<20;r++)for(let k=0;k<16;k++){
+    const tx=LX+8+Math.round(Math.cos(k*.3927)*r),ty=LY+28+Math.round(Math.sin(k*.3927)*r);
+    if(base(tx,ty)===21&&!getO(tx,ty)&&!blocked(tx*TS+16,ty*TS+16,14)){_w2p={seed:SEED,x:tx*TS+16,y:ty*TS+16,tx,ty};_w2n=null;return _w2p;}
+  }
+  _w2p={seed:SEED,x:(LX+8)*TS+16,y:(LY+28)*TS+16,tx:LX+8,ty:LY+28};return _w2p;
 }
 function w2AdvNpc(){const q=w2AdvPos();if(!_w2n||_w2n.seed!==SEED)_w2n={seed:SEED,role:'w2adv',name:'카인',x:q.x,y:q.y,skin:'#d9b08c',hair:'#222',cloth:'#2b2438'};return _w2n;}
 function w2Tp(x,y){burst(P.x,P.y,'#9a7aff',30,170);sfx('roll');P.x=x;P.y=y;camX=P.x;camY=P.y;P.kx=0;P.ky=0;P.inv=Math.max(P.inv,2);enemies=[];projs=projs.filter(o=>o.own==='p');waves=[];geys=[];bz=[];cones=[];zs=[];laters=[];regionKey='';burst(P.x,P.y,'#9a7aff',30,170);}
@@ -4554,7 +4557,7 @@ function drawMini(){
   for(const l of lairsNear(px,py,60))if(G.seenLair[l.id])mk(l.cx,l.cy,'#c96bff',5,true);
   for(const k of HKEYS)if(G.hidSeen[k]){const h=hiddenAt(k);mk(h.cx,h.cy,CLS[k].c,5,true);}
   {const an=ancientAt();mk(an.cx,an.cy,G.ancDone?'#6a7a8a':(G.ancRev?'#ff4d4d':'#ffe9a0'),7,true);}
-  {const ap=w2AdvPos();if(G.w2&&!G.w2.seen&&Math.hypot(ap.tx-px,ap.ty-py)<40)G.w2.seen=1;if(G.w2&&G.w2.seen&&!inW2(px,py)&&!inKr(px,py))mk(ap.tx,ap.ty,'#c070ff',5,true);}
+  {const ap=w2AdvPos();if(G.w2&&!G.w2.seen&&Math.hypot(ap.tx-px,ap.ty-py)<40)G.w2.seen=1;if(G.w2&&!inW2(px,py)&&!inKr(px,py))mk(ap.tx,ap.ty,'#c070ff',5,true);}
   for(const w of WSH)mk(w.cx,w.cy,(G.bossT[w.id]!==undefined&&G.time-G.bossT[w.id]<WS_RESPAWN)?'#6a6a7a':w.col,7,true);
   for(const l of lmsNear(px,py,60))if(G.seenLm.has(l.id))mk(l.cx,l.cy,G.doneLm.has(l.id)?'#6a7a8a':'#8ff',4,true);
   for(const q of G.quests)if(q.type==='explore')mk(q.x/TS,q.y/TS,'#ff6b6b',5,true);
@@ -5059,4 +5062,3 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
-
